@@ -26,6 +26,7 @@
     "deno": "^2.9.10",
     "pdf-lib": "^1.17.1",
     "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
     "supabase": "^3.8.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
