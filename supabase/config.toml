@@ -1,0 +1,4 @@
+project_id = "folioclass"
+
+[functions.study]
+verify_jwt = true
