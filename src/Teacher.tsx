@@ -3,6 +3,10 @@ import { Upload, X, RefreshCw, BookOpen, ChevronRight, LoaderCircle } from 'luci
 import { classics, publish, type Data, type Book, type Question } from './data'
 import { Questions, timeAgo } from './Library'
 
+function count(n: number, noun: string) {
+  return n + ' ' + noun + (n === 1 ? '' : 's')
+}
+
 export function Activity({
   data,
   refresh,
@@ -47,8 +51,8 @@ export function Activity({
           <div>
             <h2>{student.name}</h2>
             <p>
-              {new Set(visits.map((v) => v.book_id)).size} books opened · {visits.length} distinct
-              pages viewed · {questions.length} questions
+              {count(new Set(visits.map((v) => v.book_id)).size, 'book')} opened ·{' '}
+              {count(visits.length, 'distinct page')} viewed · {count(questions.length, 'question')}
             </p>
             <h3>Reading activity</h3>
             <div className="rows">
@@ -60,7 +64,7 @@ export function Activity({
                     <summary>
                       {b.title}
                       <small>
-                        {opened.length} pages viewed · Last opened page {opened[0].page} ·{' '}
+                        {count(opened.length, 'page')} viewed · Last opened page {opened[0].page} ·{' '}
                         {timeAgo(opened[0].created_at)}
                       </small>
                     </summary>
@@ -198,7 +202,7 @@ export function UploadBooks({
               {!!missing.length && (
                 <button type="button" className="soft" onClick={() => submit(true)}>
                   <BookOpen size={18} />
-                  Import {missing.length} sample books
+                  Import {count(missing.length, 'sample book')}
                 </button>
               )}
             </>
