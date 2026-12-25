@@ -184,6 +184,7 @@ function App() {
             books={data.books}
             open={open}
             back={() => navigate(screen)}
+            backLabel={screen}
             q={q}
             ask={submit}
             busy={busy}

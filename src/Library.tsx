@@ -123,7 +123,7 @@ export default function Library({
               aria-label="Ask your books"
               maxLength={500}
               required
-              placeholder="Ask a question about your books…"
+              placeholder="Ask your books a question…"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
             />

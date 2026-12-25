@@ -29,72 +29,84 @@ export function Login({
   const [role, setRole] = useState('student')
   return (
     <main className="signin">
-      <div className="panel">
-        <Brand />
-        <h1>Sign in</h1>
-        <p>Open your classroom library.</p>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault()
-            const fields = new FormData(e.currentTarget)
-            setError('')
-            setBusy(true)
-            try {
-              if (db) {
-                const { error } = await db.auth.signInWithPassword({
-                  email: String(fields.get('email')).trim(),
-                  password: String(fields.get('password')),
-                })
-                if (error) throw error
-              } else localStorage.setItem('fc:user', demoUsers.find((u) => u.role === role)!.id)
-              await login()
-            } catch (err) {
-              setError((err as Error).message)
-            } finally {
-              setBusy(false)
-            }
-          }}
-        >
-          {db ? (
-            <>
-              <label>
-                Email
-                <input name="email" type="email" autoComplete="email" required />
-              </label>
-              <label>
-                Password
-                <input name="password" type="password" autoComplete="current-password" required />
-              </label>
-            </>
-          ) : (
-            <>
-              <small>Local demo account</small>
-              <div className="toggle">
-                <button
-                  type="button"
-                  aria-pressed={role === 'student'}
-                  onClick={() => setRole('student')}
-                >
-                  <GraduationCap />
-                  Student
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={role === 'teacher'}
-                  onClick={() => setRole('teacher')}
-                >
-                  <School />
-                  Teacher
-                </button>
-              </div>
-            </>
-          )}
-          {error && <p role="alert">{error}</p>}
-          <button className="primary" disabled={busy}>
-            {busy ? 'Signing in…' : db ? 'Sign in' : 'Enter demo'}
-            <ArrowRight size={18} />
-          </button>
-        </form>
+      <div className="panel loginPanel">
+        <div className="welcomeArt">
+          <Brand />
+          <img className="loginBot" src="/companion.svg" alt="" />
+          <h2>
+            Find the answer.
+            <br />
+            Read the source.
+          </h2>
+          <p>Explore your books with a question, then jump straight to the page.</p>
+        </div>
+        <div className="credentials">
+          <Brand />
+          <h1>Sign in</h1>
+          <p>Use your student or teacher account.</p>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault()
+              const fields = new FormData(e.currentTarget)
+              setError('')
+              setBusy(true)
+              try {
+                if (db) {
+                  const { error } = await db.auth.signInWithPassword({
+                    email: String(fields.get('email')).trim(),
+                    password: String(fields.get('password')),
+                  })
+                  if (error) throw error
+                } else localStorage.setItem('fc:user', demoUsers.find((u) => u.role === role)!.id)
+                await login()
+              } catch (err) {
+                setError((err as Error).message)
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            {db ? (
+              <>
+                <label>
+                  Email
+                  <input name="email" type="email" autoComplete="email" required />
+                </label>
+                <label>
+                  Password
+                  <input name="password" type="password" autoComplete="current-password" required />
+                </label>
+              </>
+            ) : (
+              <>
+                <small>Local demo account</small>
+                <div className="toggle">
+                  <button
+                    type="button"
+                    aria-pressed={role === 'student'}
+                    onClick={() => setRole('student')}
+                  >
+                    <GraduationCap />
+                    Student
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={role === 'teacher'}
+                    onClick={() => setRole('teacher')}
+                  >
+                    <School />
+                    Teacher
+                  </button>
+                </div>
+              </>
+            )}
+            {error && <p role="alert">{error}</p>}
+            <button className="primary" disabled={busy}>
+              {busy ? 'Signing in…' : db ? 'Sign in' : 'Enter demo'}
+              <ArrowRight size={18} />
+            </button>
+          </form>
+        </div>
       </div>
     </main>
   )

@@ -22,11 +22,11 @@ function Listen({ text, label }: { text: string; label: string }) {
   const [playing, setPlaying] = useState(false)
   const [message, setMessage] = useState('')
   const serial = useRef(0)
-  const audio = useRef(new Audio())
+  const [audio] = useState(() => new Audio())
   const release = useRef(() => {})
   function stop() {
     serial.current++
-    audio.current.pause()
+    audio.pause()
     release.current()
     window.speechSynthesis?.cancel()
     setPlaying(false)
@@ -51,7 +51,7 @@ function Listen({ text, label }: { text: string; label: string }) {
           try {
             await new Promise<void>((resolve, reject) => {
               release.current = resolve
-              const el = audio.current
+              const el = audio
               el.src = url
               el.onended = () => resolve()
               el.onerror = reject
@@ -134,6 +134,7 @@ export function Reader({
   ask,
   busy,
   back,
+  backLabel,
   save,
   saved,
 }: {
@@ -144,6 +145,7 @@ export function Reader({
   ask: (s: string, id: string) => void
   busy: boolean
   back: () => void
+  backLabel: string
   save: () => void
   saved: boolean
 }) {
@@ -216,7 +218,7 @@ export function Reader({
       <div className="readerTitle row">
         <button onClick={back}>
           <ArrowLeft size={19} />
-          Library
+          {backLabel}
         </button>
         <i />
         <b>{b.title}</b>
