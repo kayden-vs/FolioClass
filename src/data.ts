@@ -139,6 +139,25 @@ export async function setBookRemoved(id: string, removed: boolean) {
   book.removed = removed
   write(data)
 }
+
+// A stale tab can still have a library card and a cached PDF after removal.
+// Check the current book record once per reader session, before using either file format.
+export async function requireActiveBook(id: string) {
+  const active = db
+    ? (
+        await db
+          .from('books')
+          .select('id')
+          .eq('id', id)
+          .eq('ready', true)
+          .eq('removed', false)
+          .maybeSingle()
+          .throwOnError()
+      ).data
+    : read().books.find((book) => book.id === id && !book.removed)
+  if (!active)
+    throw Error('This book is no longer available. Refresh the library to see current books.')
+}
 export function at(user: Profile, b: Book, page: number): Visit {
   return { user_id: user.id, book_id: b.id, page, created_at: ago(0) }
 }

@@ -11,7 +11,7 @@ import {
   ArrowUp,
   BookOpen,
 } from 'lucide-react'
-import { ai, getPDF, getText, speech, type Book, type Question } from './data'
+import { ai, getPDF, getText, requireActiveBook, speech, type Book, type Question } from './data'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { segments } from './search'
 
@@ -162,6 +162,8 @@ export function Reader({
     let closed = false
     let pdf: PDFDocumentProxy | undefined
     async function load() {
+      await requireActiveBook(b.id)
+      if (closed) return
       if (b.classic) {
         const t = await getText(b)
         if (!closed) setPages(t)
