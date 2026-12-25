@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "check:edge": "deno check --node-modules-dir=none supabase/functions/study/index.ts"
+    "check:edge": "deno check --no-config --no-lock --node-modules-dir=none supabase/functions/study/index.ts",
+    "setup:accounts": "node scripts/accounts.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "type": "module",
   "dependencies": {
