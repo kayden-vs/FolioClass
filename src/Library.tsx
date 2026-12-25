@@ -105,7 +105,7 @@ export default function Library({
   return (
     <>
       <section className="hero">
-        <img src="/companion.svg" alt="" />
+        <img src="./companion.svg" alt="" />
         <div className="welcome">
           <h1>
             Welcome back, <span>{name}!</span>

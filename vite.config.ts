@@ -7,6 +7,7 @@ export default defineConfig(({ mode, command }) => {
   const key = env.GROQ_API_KEY
   const local = Boolean(command === 'serve' && key && !env.VITE_SUPABASE_URL)
   return {
+    base: './',
     define: { 'import.meta.env.LOCAL_AI': JSON.stringify(local) },
     plugins: [
       {

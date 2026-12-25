@@ -12,7 +12,7 @@ import { db, demoUsers, type Profile } from './data'
 
 export const Brand = () => (
   <span className="brand">
-    <img src="/logo.svg" alt="" />
+    <img src="./logo.svg" alt="" />
     Folio<span>Class</span>
   </span>
 )
@@ -32,7 +32,7 @@ export function Login({
       <div className="panel loginPanel">
         <div className="welcomeArt">
           <Brand />
-          <img className="loginBot" src="/companion.svg" alt="" />
+          <img className="loginBot" src="./companion.svg" alt="" />
           <h2>
             Find the answer.
             <br />

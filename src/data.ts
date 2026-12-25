@@ -192,7 +192,7 @@ export async function getPDF(b: Book) {
 }
 export async function getText(book: Book): Promise<string[]> {
   if (!book.classic) return (await localPDF(book.id)).pages
-  const r = await fetch('/books/' + book.classic + '.json')
+  const r = await fetch('./books/' + book.classic + '.json')
   if (!r.ok) throw Error('Book unavailable.')
   return r.json()
 }
