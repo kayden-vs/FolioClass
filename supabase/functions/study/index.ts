@@ -77,7 +77,9 @@ Deno.serve(async (req) => {
     }
     if (action === 'speak') {
       const audio = await narrate(key, input)
-      return new Response(audio.body, { headers: { ...headers, 'Content-Type': 'audio/wav' } })
+      return new Response(audio.body, {
+        headers: { ...headers, 'Content-Type': 'application/octet-stream' },
+      })
     }
     if (
       action !== 'ask' ||

@@ -47,7 +47,7 @@ function Listen({ text, label }: { text: string; label: string }) {
         try {
           const blob = await speech(part)
           if (serial.current !== run) return
-          const url = URL.createObjectURL(blob)
+          const url = URL.createObjectURL(blob.slice(0, blob.size, 'audio/wav'))
           try {
             await new Promise<void>((resolve, reject) => {
               release.current = resolve
