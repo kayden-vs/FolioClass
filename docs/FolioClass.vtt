@@ -1,0 +1,50 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:04.700
+FolioClass is a shared reading room
+for students and teachers.
+
+00:00:06.660 --> 00:00:10.200
+Here, Maya has three books
+with 200 pages each.
+
+00:00:10.200 --> 00:00:15.060
+She can ask a question across all three,
+or pick just one.
+
+00:00:15.410 --> 00:00:19.260
+A Supabase Edge Function
+finds relevant passages.
+
+00:00:19.260 --> 00:00:23.970
+Groq answers from those passages,
+and the reader opens right at the source.
+
+00:00:24.320 --> 00:00:26.750
+She can also listen to the answer.
+
+00:00:28.740 --> 00:00:31.930
+The White Rabbit takes a watch
+out of its waistcoat pocket.
+
+00:00:33.240 --> 00:00:36.500
+She can bookmark this page
+and return to her questions later.
+
+00:00:37.830 --> 00:00:40.950
+Now let’s sign in as her teacher.
+
+00:00:43.570 --> 00:00:46.370
+Teachers can upload multiple PDFs.
+
+00:00:46.370 --> 00:00:51.340
+FolioClass keeps the originals in private storage
+and indexes the text by page.
+
+00:00:51.410 --> 00:00:56.360
+The class activity view shows which pages
+Maya opened and what she asked.
+
+00:00:56.360 --> 00:01:00.490
+Her teacher can follow the same citation
+and read along.
