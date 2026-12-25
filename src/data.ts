@@ -266,32 +266,51 @@ export async function publish(
       const { error } = await bucket.upload(id + '.pdf', file, { contentType: 'application/pdf' })
       if (error) throw error
     }
-    // Submit the last batch only after all preceding writes have succeeded.
-    async function send(start: number) {
-      const batch = parts.slice(start, start + 10)
+    // Keep each embedding job under Edge CPU limits. Split a costly batch on retry.
+    const batchSize = 3
+    let completed = 0
+    async function send(start: number, end: number): Promise<void> {
       for (let attempt = 0; ; attempt++) {
         try {
           await edge({
             action: 'index',
             book_id: id,
             start,
-            parts: batch,
-            final: start + batch.length === parts.length,
+            parts: parts.slice(start, end),
+            final: end === parts.length,
           })
+          completed += end - start
+          progress('Indexing ' + info.title + ' · ' + completed + ' / ' + parts.length)
           return
         } catch (err) {
-          if (attempt === 2) throw err
-          await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)))
+          if (attempt === 1 && end - start > 1) {
+            const mid = Math.floor((start + end) / 2)
+            await send(start, mid)
+            return send(mid, end)
+          }
+          if (attempt === 3) throw err
+          await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt))
         }
       }
     }
-    for (let i = 0; i < parts.length;) {
-      const group = [send(i)]
-      if (i + 20 < parts.length) group.push(send(i + 10))
-      await Promise.all(group)
-      i += 10 * group.length
-      progress('Indexing ' + info.title + ' · ' + Math.min(i, parts.length) + ' / ' + parts.length)
+    // The final batch publishes the book, so it must run last.
+    const last = Math.floor((parts.length - 1) / batchSize) * batchSize
+    let next = 0
+    let failure: unknown
+    async function worker() {
+      while (!failure && next < last) {
+        const start = next
+        next += batchSize
+        try {
+          await send(start, start + batchSize)
+        } catch (err) {
+          failure = err
+        }
+      }
     }
+    await Promise.all(Array.from({ length: 6 }, worker))
+    if (failure) throw failure
+    await send(last, parts.length)
   } catch (error) {
     if (file) await bucket.remove([id + '.pdf'])
     await client.from('books').delete().eq('id', id).eq('ready', false)
