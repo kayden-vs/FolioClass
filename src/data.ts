@@ -267,7 +267,7 @@ export async function publish(
       if (error) throw error
     }
     // Keep each embedding job under Edge CPU limits. Split a costly batch on retry.
-    const batchSize = 3
+    const batchSize = 2
     let completed = 0
     async function send(start: number, end: number): Promise<void> {
       for (let attempt = 0; ; attempt++) {
