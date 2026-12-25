@@ -9,6 +9,7 @@ export type Book = {
   author: string
   classic: number | null
   pages: number
+  removed?: boolean
 }
 export type Visit = { user_id: string; book_id: string; page: number; created_at: string }
 export type Question = {
@@ -124,6 +125,19 @@ export async function load(): Promise<Data> {
     questions: questions.data,
     profiles: profiles.data,
   }
+}
+export async function setBookRemoved(id: string, removed: boolean) {
+  if (db) {
+    // Returning one row makes a rejected or stale update an error in the UI.
+    await db.from('books').update({ removed }).eq('id', id).select('id').single().throwOnError()
+    return
+  }
+  if ((await currentUser())?.role !== 'teacher') throw Error('Teachers only.')
+  const data = read()
+  const book = data.books.find((b) => b.id === id)
+  if (!book) throw Error('This book is no longer available.')
+  book.removed = removed
+  write(data)
 }
 export function at(user: Profile, b: Book, page: number): Visit {
   return { user_id: user.id, book_id: b.id, page, created_at: ago(0) }

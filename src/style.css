@@ -1418,3 +1418,48 @@ main > h1 {
     display: flex;
   }
 }
+
+.mark.removeBook {
+  right: auto;
+  left: 15px;
+}
+.mark.removeBook:hover:not(:disabled) {
+  background: #fff1f2;
+  color: #b42338;
+}
+.list .card:has(.removeBook) .mark {
+  top: calc(50% - 36px);
+}
+.list .card .mark.removeBook {
+  top: calc(50% + 3px);
+  left: auto;
+}
+.bookDialog {
+  color: inherit;
+  width: min(92%, 440px);
+  overflow-wrap: anywhere;
+}
+.bookDialog::backdrop {
+  background: #15275666;
+}
+.bookDialog .row {
+  margin-top: 24px;
+  justify-content: flex-end;
+  gap: 22px;
+}
+.primary.danger {
+  background: #bd243b;
+}
+.primary.danger:hover:not(:disabled) {
+  background: #a51c33;
+}
+.removedBooks {
+  padding: 16px 20px;
+  margin-top: 18px;
+}
+.removedBooks .entry:last-child {
+  padding-bottom: 0;
+}
+.removedBooks .soft {
+  flex-shrink: 0;
+}

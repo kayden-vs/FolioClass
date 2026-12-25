@@ -25,6 +25,7 @@ try {
   }
   await p.waitForSelector('.card')
   assert.equal(await p.locator('.card').count(), 3)
+  assert.equal(await p.locator('.removeBook').count(), 0)
   await button('List view').click()
   await p.getByLabel('Search books').fill('Austen')
   assert.equal(await p.locator('.card').count(), 1)
@@ -41,7 +42,9 @@ try {
         name +
           ' lesson ' +
           n +
-          (name === 'Astronomy' && n === 175 ? ' Jupiter has a Great Red Spot.' : ''),
+          (name === 'Astronomy' && n === 175
+            ? ' Jupiter has a Great Red Spot. JovianTestMarker.'
+            : ''),
         { size: 13 },
       )
     }
@@ -76,7 +79,47 @@ try {
   await p.waitForSelector('.activity details')
   assert.match(await p.locator('.activity').innerText(), /Jupiter red spot/)
   assert.match(await p.locator('.activity').innerText(), /Astronomy/)
+  await button('Library').click()
+  const remove = button('Remove book: Astronomy')
+  await remove.click()
+  await button('Cancel').click()
+  await p.waitForSelector('dialog', { state: 'detached' })
+  assert.equal(await p.locator('.card').count(), 6)
+  await button('List view').click()
+  const scope = p.getByLabel('Choose a book')
+  await scope.selectOption({ label: 'Astronomy' })
+  await remove.click()
+  await button('Remove book').click()
+  await p.waitForSelector('dialog', { state: 'detached' })
+  assert.equal(await scope.inputValue(), '')
+  assert.equal(await p.locator('.card').count(), 5)
+  await switchTo('student')
+  assert.equal(await button('Read Astronomy').count(), 0)
+  assert.equal(await p.locator('.removedBooks').count(), 0)
+  await button('Bookmarks').click()
+  assert.equal(await p.locator('.entry').count(), 0)
+  await button('History').click()
+  await p.locator('.entry').first().click()
+  assert.ok(await p.locator('.citation').first().isDisabled())
+  await button('Close').click()
+  await button('Library').click()
+  await p.getByLabel('Ask your books').fill('JovianTestMarker')
+  await button('Ask question').click()
+  await p.getByText(/No matching passage/).waitFor()
+  await button('Close').click()
+  await switchTo('teacher')
   await p.setViewportSize({ width: 360, height: 780 })
+  await p.locator('.removedBooks summary').click()
+  await button('Restore book: Astronomy').click()
+  await button('Restore book').click()
+  await p.waitForSelector('dialog', { state: 'detached' })
+  assert.equal(await p.locator('.card').count(), 6)
+  await switchTo('student')
+  await button('Bookmarks').click()
+  await p.locator('.entry').first().click()
+  assert.equal(await p.getByLabel('Page number').inputValue(), '175')
+  await switchTo('teacher')
+  console.log('Removal, search exclusion, retained history and bookmark restoration passed')
   for (const tab of ['Class activity', 'Library', 'Bookmarks', 'History']) {
     await button(tab).click()
     assert.ok(

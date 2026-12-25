@@ -24,6 +24,7 @@ Both accounts work on the [live sign-in page](https://kayden-vs.github.io/FolioC
 | Student | Bookmark the page, then open **History**. | The saved page appears in **Bookmarks**. The question in **History** reopens its answer and source. |
 | Teacher | After signing out of the student account, sign in as the teacher and open **Class activity**. Select the student and the White Rabbit question. | The dashboard shows the student’s page visits and questions. The selected question opens the same cited page. |
 | Teacher | In **Library**, select **Add books** and choose one or more searchable PDFs. | Each book becomes available to students once indexing finishes. PDF citations open the original page, including any cover pages in the count. |
+| Teacher | Select the trash icon on a book and confirm **Remove book**. To undo, expand **Removed books** below the library and select **Restore**. | Removal hides the book from the class and excludes it from AI search. The file, index, bookmarks and progress are retained for restoration. Previous answers stay in History. |
 
 The video shows three 200-page reading editions with **600 pages and 1,600 indexed passages**. The live classroom also includes a 225-page science PDF, which demonstrates the upload and PDF reading flow.
 

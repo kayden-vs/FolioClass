@@ -107,21 +107,22 @@ export function Answer({ q, books, open }: { q: Question; books: Book[]; open: O
         {q.extract ? 'Matching excerpt' : 'Folio AI'}
       </b>
       <p>{q.answer}</p>
-      {q.sources.map((s) => (
-        <button
-          className="citation"
-          key={s.book_id + s.page}
-          title={s.content}
-          onClick={() => {
-            const b = books.find((x) => x.id === s.book_id)
-            if (b) open(b, s.page, q)
-          }}
-        >
-          <BookOpen size={17} />
-          <span>{s.title}</span>
-          <b>p. {s.page}</b>
-        </button>
-      ))}
+      {q.sources.map((s) => {
+        const book = books.find((b) => b.id === s.book_id)
+        return (
+          <button
+            className="citation"
+            key={s.book_id + s.page}
+            title={book ? s.content : 'This book has been removed from the library.'}
+            disabled={!book}
+            onClick={() => book && open(book, s.page, q)}
+          >
+            <BookOpen size={17} />
+            <span>{s.title}</span>
+            <b>{book ? 'p. ' + s.page : 'Removed'}</b>
+          </button>
+        )
+      })}
       <Listen text={q.answer} label="Listen to answer" />
     </div>
   )

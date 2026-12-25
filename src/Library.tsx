@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   LibraryBig,
   BookOpen,
@@ -14,6 +14,8 @@ import {
   MessagesSquare,
   Upload,
   ChevronRight,
+  Trash2,
+  RotateCcw,
 } from 'lucide-react'
 import { classics, type Book, type Visit, type Question } from './data'
 
@@ -80,7 +82,73 @@ type Props = {
   history: () => void
   show: (q: Question) => void
   upload?: () => void
+  removedBooks: Book[]
+  onRemovalChange?: (id: string, removed: boolean) => Promise<void>
 }
+
+function BookDialog({
+  book,
+  close,
+  change,
+}: {
+  book: Book
+  close: () => void
+  change: NonNullable<Props['onRemovalChange']>
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    ref.current?.showModal()
+  }, [])
+  async function confirm() {
+    setSaving(true)
+    setError('')
+    try {
+      await change(book.id, !book.removed)
+      ref.current?.close()
+    } catch {
+      setError('Could not update the library. Refresh and try again.')
+      setSaving(false)
+    }
+  }
+  return (
+    <dialog
+      ref={ref}
+      className="panel modal bookDialog"
+      aria-labelledby="book-action"
+      onClose={close}
+      onCancel={(e) => {
+        if (saving) e.preventDefault()
+      }}
+    >
+      <h2 id="book-action">{book.removed ? 'Restore book?' : 'Remove book?'}</h2>
+      <p>
+        <strong>{book.title}</strong> by {book.author}
+      </p>
+      <p>
+        {book.removed
+          ? 'This book will return to the class library and AI search with its saved bookmarks and reading progress.'
+          : 'This book will disappear from the library and AI search for the whole class. Teachers can restore it under Removed books. Past questions and answers will stay in History.'}
+      </p>
+      {error && <p role="alert">{error}</p>}
+      <div className="row">
+        <button disabled={saving} onClick={() => ref.current?.close()}>
+          Cancel
+        </button>
+        <button
+          className={book.removed ? 'primary' : 'primary danger'}
+          disabled={saving}
+          onClick={confirm}
+        >
+          {saving && <LoaderCircle size={16} className="spin" />}
+          {book.removed ? 'Restore book' : 'Remove book'}
+        </button>
+      </div>
+    </dialog>
+  )
+}
+
 export default function Library({
   name,
   books,
@@ -94,8 +162,12 @@ export default function Library({
   history,
   show,
   upload,
+  removedBooks,
+  onRemovalChange,
 }: Props) {
-  const [scope, setScope] = useState('')
+  const [selected, setScope] = useState('')
+  const scope = books.some((b) => b.id === selected) ? selected : ''
+  const [target, setTarget] = useState<Book>()
   const [term, setTerm] = useState('')
   const [question, setQuestion] = useState('')
   const [list, setList] = useState(false)
@@ -221,6 +293,17 @@ export default function Library({
               >
                 <Bookmark size={18} fill={saved ? 'currentColor' : 'none'} />
               </button>
+              {onRemovalChange && (
+                <button
+                  className="mark removeBook"
+                  title="Remove book"
+                  aria-label={'Remove book: ' + b.title}
+                  disabled={busy}
+                  onClick={() => setTarget(b)}
+                >
+                  <Trash2 size={17} />
+                </button>
+              )}
             </article>
           )
         })}
@@ -233,6 +316,37 @@ export default function Library({
               ? 'Add a searchable PDF or import the classics to get started.'
               : 'Your teacher hasn’t shared any books yet.'}
         </p>
+      )}
+      {onRemovalChange && removedBooks.length > 0 && (
+        <details className="removedBooks panel">
+          <summary>Removed books ({removedBooks.length})</summary>
+          {removedBooks.map((book) => (
+            <div className="entry" key={book.id}>
+              <span className="grow">
+                <b>{book.title}</b>
+                <small>{book.author}</small>
+              </span>
+              <button
+                className="soft"
+                aria-label={'Restore book: ' + book.title}
+                disabled={busy}
+                onClick={() => setTarget(book)}
+              >
+                <RotateCcw size={16} /> Restore
+              </button>
+            </div>
+          ))}
+        </details>
+      )}
+      {target && onRemovalChange && (
+        <BookDialog
+          book={target}
+          close={() => setTarget(undefined)}
+          change={async (id, removed) => {
+            await onRemovalChange(id, removed)
+            if (removed && id === selected) setScope('')
+          }}
+        />
       )}
       <div className="sectionTitle">
         <h2>Recent questions</h2>

@@ -15,6 +15,7 @@ import {
   ask,
   currentUser,
   load,
+  setBookRemoved,
   same,
   track,
   at,
@@ -42,7 +43,11 @@ function App() {
   const [upload, setUpload] = useState(false)
   const report = (e: unknown) => setError((e as Error).message || 'Unable to connect. Try again.')
   async function refresh() {
-    setData(await load())
+    const next = await load()
+    setData(next)
+    setReader((current) =>
+      next.books.some((b) => b.id === current?.book.id && !b.removed) ? current : undefined,
+    )
   }
   async function login() {
     const profile = await currentUser()
@@ -66,6 +71,14 @@ function App() {
   useEffect(() => {
     document.title = 'FolioClass · ' + (reader?.book.title || screen)
   }, [reader, screen])
+  useEffect(() => {
+    if (!user) return
+    const sync = () => {
+      if (!document.hidden) refresh().catch(report)
+    }
+    document.addEventListener('visibilitychange', sync)
+    return () => document.removeEventListener('visibilitychange', sync)
+  }, [user])
   if (user === undefined)
     return (
       <div className="empty">
@@ -75,8 +88,10 @@ function App() {
   if (!user || !data)
     return <Login login={() => login().then(() => navigate('Library'))} initialError={error} />
   const teacher = user.role === 'teacher'
-  const marks = data.bookmarks.filter((v) => v.user_id === user.id)
-  const visits = data.visits.filter((v) => v.user_id === user.id)
+  const books = data.books.filter((book) => !book.removed)
+  const bookIds = new Set(books.map((b) => b.id))
+  const marks = data.bookmarks.filter((v) => v.user_id === user.id && bookIds.has(v.book_id))
+  const visits = data.visits.filter((v) => bookIds.has(v.book_id))
   const questions = data.questions.filter((v) => v.user_id === user.id)
   const tabs = [
     ['Library', LibraryBig],
@@ -117,8 +132,8 @@ function App() {
     void record(book, page)
   }
   function show(question: Question) {
-    const s = question.sources[0]
-    const book = data?.books.find((b) => b.id === s?.book_id)
+    const s = question.sources.find((source) => bookIds.has(source.book_id))
+    const book = books.find((b) => b.id === s?.book_id)
     if (book && s) open(book, s.page, question)
     else setQ(question)
   }
@@ -127,7 +142,7 @@ function App() {
     setError('')
     setBusy(true)
     try {
-      const result = await ask(user, text.trim(), id, data.books)
+      const result = await ask(user, text.trim(), id, books)
       setData((d) => (d ? { ...d, questions: [result, ...d.questions] } : d))
       show(result)
     } catch (e) {
@@ -181,7 +196,7 @@ function App() {
           <Reader
             key={reader.book.id}
             location={reader}
-            books={data.books}
+            books={books}
             open={open}
             back={() => navigate(screen)}
             backLabel={screen}
@@ -193,8 +208,8 @@ function App() {
           />
         ) : screen === 'Library' ? (
           <Library
-            books={data.books}
-            visits={visits}
+            books={books}
+            visits={visits.filter((v) => v.user_id === user.id)}
             marks={marks}
             questions={questions}
             busy={busy}
@@ -205,6 +220,15 @@ function App() {
             show={show}
             history={() => navigate('History')}
             upload={teacher ? () => setUpload(true) : undefined}
+            removedBooks={teacher ? data.books.filter((b) => b.removed) : []}
+            onRemovalChange={
+              teacher
+                ? async (id, removed) => {
+                    await setBookRemoved(id, removed)
+                    await refresh()
+                  }
+                : undefined
+            }
           />
         ) : screen === 'History' ? (
           <>
@@ -216,7 +240,7 @@ function App() {
             <h1>Bookmarks</h1>
             <div className="rows">
               {marks.map((m) => {
-                const b = data.books.find((x) => x.id === m.book_id)
+                const b = books.find((x) => x.id === m.book_id)
                 return (
                   b && (
                     <div className="row" key={b.id + m.page}>
@@ -250,7 +274,12 @@ function App() {
           </>
         ) : (
           teacher && (
-            <Activity data={data} show={show} open={open} refresh={() => refresh().catch(report)} />
+            <Activity
+              data={{ ...data, books, visits }}
+              show={show}
+              open={open}
+              refresh={() => refresh().catch(report)}
+            />
           )
         )}
         {!reader && q && (
@@ -259,7 +288,7 @@ function App() {
               <button className="close" aria-label="Close" onClick={() => setQ(null)}>
                 <X />
               </button>
-              <Answer q={q} books={data.books} open={open} />
+              <Answer q={q} books={books} open={open} />
             </section>
           </div>
         )}
